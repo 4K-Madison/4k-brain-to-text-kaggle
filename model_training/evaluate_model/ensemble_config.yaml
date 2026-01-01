@@ -1,0 +1,74 @@
+# =============================================================================
+# Ensemble Pipeline Configuration
+# 이 파일에서 파이프라인의 모든 설정을 조절할 수 있습니다
+# =============================================================================
+
+# === 사용할 모델 목록 ===
+# name: 모델 식별자 (자유롭게 지정)
+# path: 모델 체크포인트가 있는 경로
+# type: "mono" 또는 "diphone"
+# checkpoint_subpath: 체크포인트 파일 하위 경로
+# args_subpath: args.yaml 하위 경로
+models:
+  - name: "mono_baseline"
+    path: "s3://4k-woody-btt/4k/data/t15_pretrained_rnn_baseline"
+    type: "mono"
+    checkpoint_subpath: "checkpoint/best_checkpoint"
+    args_subpath: "checkpoint/args.yaml"
+  
+#   - name: "diphone_v1"
+#     path: "s3://4k-woody-btt/model-woody/checkpoints_diphone"
+#     type: "diphone"
+#     checkpoint_subpath: "best_checkpoint"
+#     args_subpath: "args.yaml"
+  
+  # 추가 모델 예시 (필요시 주석 해제)
+#  - name: "diphone_v2"
+#    path: "s3://4k-eugene-btt/baseline_rnn/checkpoint_linear/"
+#    type: "diphone"
+#    checkpoint_subpath: "best_checkpoint"
+#    args_subpath: "args.yaml"
+
+
+# === 모델 선택 전략 ===
+# "best_accuracy": validation set에서 가장 높은 phoneme 정확도 모델 선택
+# "best_confidence": 예측 confidence(softmax max)가 가장 높은 모델 선택
+# "first_mono": 첫 번째 mono 모델 사용
+# "first_diphone": 첫 번째 diphone 모델 사용
+model_selection_strategy: "best_confidence"
+
+
+# === 1-gram LM 설정 ===
+# 생성할 후보 문장 수 (기본 4개)
+num_candidate_sentences: 3
+
+# LM 파라미터
+lm_acoustic_scale: 0.35    # 높을수록 phoneme logits 더 신뢰 (0.0 ~ 1.0)
+lm_blank_penalty: 90.0    # blank penalty
+lm_alpha: 0.55            # LM weight
+
+
+# === LLM 설정 ===
+use_llm: true              # LLM 사용 여부 (false면 1-gram 결과 중 첫번째 사용)
+llm_provider: "openai"     # "openai", "anthropic", "local"
+llm_model: "gpt-4o-mini"   # 사용할 LLM 모델 (gpt-4o, gpt-4o-mini, claude-3-sonnet 등)
+llm_temperature: 0.0       # LLM temperature (0.0 = deterministic)
+
+# LLM 선택 기준
+# "most_natural": 가장 자연스러운 문장
+# "phoneme_match": phoneme과 가장 잘 맞는 문장  
+# "combined": 자연스러움 + phoneme 매칭 조합 (추천)
+llm_selection_criterion: "combined"
+
+
+# === 데이터 설정 ===
+data_dir: "s3://4k-woody-btt/4k/data/hdf5_data_final"
+csv_path: "s3://4k-woody-btt/4k/data/t15_copyTaskData_description.csv"
+eval_type: "test"          # "val" 또는 "test"
+
+
+# === 기타 설정 ===
+gpu_number: 0
+output_dir: "s3://4k-woody-btt/model-woody/ensemble_results"
+verbose: true              # 샘플 출력 여부
+
